@@ -16,6 +16,7 @@ extension ModelContainer {
             TemplateItem.self,
             ChecklistRun.self,
             RunItem.self,
+            ChecklistSchedule.self,
         ])
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         let container = try! ModelContainer(for: schema, configurations: [configuration])

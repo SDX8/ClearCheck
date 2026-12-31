@@ -18,6 +18,7 @@ struct RumingTonApp: App {
             TemplateItem.self,
             ChecklistRun.self,
             RunItem.self,
+            ChecklistSchedule.self,
         ])
 
         // 纯本地存储，不接 CloudKit
