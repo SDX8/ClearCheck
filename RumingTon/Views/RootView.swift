@@ -2,7 +2,7 @@
 //  RootView.swift
 //  RumingTon
 //
-//  四个入口：进行中的检查、模板管理、定时计划、历史归档。
+//  三个入口：检查、模板、设置。定时计划与历史归档收在设置里。
 //  应用打开时若命中某条定时计划，会自动弹出对应的检查清单。
 //
 
@@ -27,13 +27,9 @@ struct RootView: View {
                 .tag(1)
                 .tabItem { Label("模板", systemImage: "square.grid.2x2") }
 
-            ScheduleListView()
+            SettingsView()
                 .tag(2)
-                .tabItem { Label("定时", systemImage: "alarm") }
-
-            HistoryView()
-                .tag(3)
-                .tabItem { Label("历史", systemImage: "clock.arrow.circlepath") }
+                .tabItem { Label("设置", systemImage: "gearshape") }
         }
         .tint(AppTheme.accent)
         .onAppear {

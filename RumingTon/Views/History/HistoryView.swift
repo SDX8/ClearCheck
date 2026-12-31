@@ -3,6 +3,7 @@
 //  RumingTon
 //
 //  已完成 / 已归档的检查记录：完成时间、耗时与完成度概览。
+//  由设置页推入，自身不再持有 NavigationStack。
 //
 
 import SwiftUI
@@ -18,8 +19,6 @@ struct HistoryView: View {
     @Query(sort: [SortDescriptor(\ChecklistTemplate.sortOrder)])
     private var templates: [ChecklistTemplate]
 
-    @State private var path: [ChecklistRun] = []
-
     private var sections: [(date: Date, runs: [ChecklistRun])] {
         let grouped = Dictionary(grouping: runs) { run in
             Calendar.current.startOfDay(for: run.completedAt ?? run.createdAt)
@@ -30,56 +29,54 @@ struct HistoryView: View {
     }
 
     var body: some View {
-        NavigationStack(path: $path) {
-            List {
-                if sections.isEmpty {
-                    Section {
-                        EmptyStateView(
-                            symbol: "clock.arrow.circlepath",
-                            title: "还没有历史记录",
-                            message: "完成一次检查并归档后，会出现在这里。"
-                        )
+        List {
+            if sections.isEmpty {
+                Section {
+                    EmptyStateView(
+                        symbol: "clock.arrow.circlepath",
+                        title: "还没有历史记录",
+                        message: "完成一次检查并归档后，会出现在这里。"
+                    )
+                    .listRowBackground(Color.clear)
+                }
+            } else {
+                Section {
+                    statsStrip
+                        .listRowInsets(EdgeInsets())
                         .listRowBackground(Color.clear)
-                    }
-                } else {
-                    Section {
-                        statsStrip
-                            .listRowInsets(EdgeInsets())
-                            .listRowBackground(Color.clear)
                         .padding(.bottom, 6)
-                    }
+                }
 
-                    ForEach(sections, id: \.date) { section in
-                        Section {
-                            ForEach(section.runs) { run in
-                                NavigationLink(value: run) {
-                                    HistoryRow(run: run, icon: icon(for: run), tint: tint(for: run))
-                                }
-                                .listRowInsets(EdgeInsets(top: 10, leading: 14, bottom: 10, trailing: 14))
+                ForEach(sections, id: \.date) { section in
+                    Section {
+                        ForEach(section.runs) { run in
+                            NavigationLink(value: run) {
+                                HistoryRow(run: run, icon: icon(for: run), tint: tint(for: run))
                             }
-                        } header: {
-                            HStack {
-                                Text(AppFormatting.day(section.date))
-                                    .font(.system(size: 12, weight: .semibold))
-                                    .tracking(0.2)
-                                Spacer()
-                                Text("\(section.runs.count) 次")
-                                    .font(.system(size: 11, weight: .medium))
-                                    .monospacedDigit()
-                                    .foregroundStyle(.tertiary)
-                            }
-                            .textCase(nil)
+                            .listRowInsets(EdgeInsets(top: 10, leading: 14, bottom: 10, trailing: 14))
                         }
+                    } header: {
+                        HStack {
+                            Text(AppFormatting.day(section.date))
+                                .font(.system(size: 12, weight: .semibold))
+                                .tracking(0.2)
+                            Spacer()
+                            Text("\(section.runs.count) 次")
+                                .font(.system(size: 11, weight: .medium))
+                                .monospacedDigit()
+                                .foregroundStyle(.tertiary)
+                        }
+                        .textCase(nil)
                     }
                 }
             }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(AppTheme.paper)
-            .navigationTitle("历史记录")
-            .navigationDestination(for: ChecklistRun.self) { run in
-                RunDetailView(run: run)
-            }
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(AppTheme.paper)
+        .navigationTitle("历史记录")
+        .navigationDestination(for: ChecklistRun.self) { run in
+            RunDetailView(run: run)
         }
     }
 
@@ -184,6 +181,8 @@ private struct HistoryRow: View {
 }
 
 #Preview {
-    HistoryView()
-        .modelContainer(ModelContainer.preview)
+    NavigationStack {
+        HistoryView()
+    }
+    .modelContainer(ModelContainer.preview)
 }

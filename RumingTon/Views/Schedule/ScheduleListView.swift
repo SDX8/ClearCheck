@@ -3,6 +3,7 @@
 //  RumingTon
 //
 //  定时检查计划列表：决定「什么时候打开应用会自动弹出哪一份清单」。
+//  由设置页推入，自身不再持有 NavigationStack。
 //
 
 import SwiftUI
@@ -19,63 +20,61 @@ struct ScheduleListView: View {
     @State private var showNewSheet = false
 
     var body: some View {
-        NavigationStack {
-            List {
-                if schedules.isEmpty {
-                    Section {
-                        EmptyStateView(
-                            symbol: "alarm",
-                            title: "还没有定时计划",
-                            message: "给常用清单设一个时间范围，打开应用时会自动弹出它。"
-                        )
-                        .listRowBackground(Color.clear)
-                    } footer: {
-                        Text("例如：每天 07:00 – 09:00 自动打开「日常通勤」，出门前就不会漏带东西。")
-                            .font(.caption2)
-                    }
-                } else {
-                    Section {
-                        ForEach(schedules) { schedule in
-                            ScheduleRow(
-                                schedule: schedule,
-                                templateName: templateName(for: schedule)
-                            ) {
-                                editingSchedule = schedule
-                            }
+        List {
+            if schedules.isEmpty {
+                Section {
+                    EmptyStateView(
+                        symbol: "alarm",
+                        title: "还没有定时计划",
+                        message: "给常用清单设一个时间范围，打开应用时会自动弹出它。"
+                    )
+                    .listRowBackground(Color.clear)
+                } footer: {
+                    Text("例如：每天 07:00 – 09:00 自动打开「日常通勤」，出门前就不会漏带东西。")
+                        .font(.caption2)
+                }
+            } else {
+                Section {
+                    ForEach(schedules) { schedule in
+                        ScheduleRow(
+                            schedule: schedule,
+                            templateName: templateName(for: schedule)
+                        ) {
+                            editingSchedule = schedule
                         }
-                        .onDelete { offsets in
-                            for index in offsets where schedules.indices.contains(index) {
-                                context.delete(schedules[index])
-                            }
-                            try? context.save()
-                        }
-                    } footer: {
-                        Text("打开应用时若正处于某个计划的时间范围内，会自动弹出该清单；范围之外照常进入首页。")
-                            .font(.caption2)
                     }
+                    .onDelete { offsets in
+                        for index in offsets where schedules.indices.contains(index) {
+                            context.delete(schedules[index])
+                        }
+                        try? context.save()
+                    }
+                } footer: {
+                    Text("打开应用时若正处于某个计划的时间范围内，会自动弹出该清单；范围之外照常进入首页。")
+                        .font(.caption2)
                 }
             }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(AppTheme.paper)
-            .navigationTitle("定时检查")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showNewSheet = true
-                    } label: {
-                        Image(systemName: "plus")
-                            .font(.system(size: 15, weight: .semibold))
-                    }
-                    .accessibilityLabel("新建定时计划")
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(AppTheme.paper)
+        .navigationTitle("定时检查")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    showNewSheet = true
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 15, weight: .semibold))
                 }
+                .accessibilityLabel("新建定时计划")
             }
-            .sheet(isPresented: $showNewSheet) {
-                ScheduleEditorSheet(schedule: nil)
-            }
-            .sheet(item: $editingSchedule) { schedule in
-                ScheduleEditorSheet(schedule: schedule)
-            }
+        }
+        .sheet(isPresented: $showNewSheet) {
+            ScheduleEditorSheet(schedule: nil)
+        }
+        .sheet(item: $editingSchedule) { schedule in
+            ScheduleEditorSheet(schedule: schedule)
         }
     }
 
@@ -143,6 +142,8 @@ private struct ScheduleRow: View {
 }
 
 #Preview {
-    ScheduleListView()
-        .modelContainer(ModelContainer.preview)
+    NavigationStack {
+        ScheduleListView()
+    }
+    .modelContainer(ModelContainer.preview)
 }
