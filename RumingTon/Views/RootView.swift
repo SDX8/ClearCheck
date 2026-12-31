@@ -23,12 +23,16 @@ struct RootView: View {
                 .tag(0)
                 .tabItem { Label("检查", systemImage: "checklist") }
 
-            TemplateListView()
+            ChatView()
                 .tag(1)
+                .tabItem { Label("对话", systemImage: "bubble.left.and.bubble.right") }
+
+            TemplateListView()
+                .tag(2)
                 .tabItem { Label("模板", systemImage: "square.grid.2x2") }
 
             SettingsView()
-                .tag(2)
+                .tag(3)
                 .tabItem { Label("设置", systemImage: "gearshape") }
         }
         .tint(AppTheme.accent)

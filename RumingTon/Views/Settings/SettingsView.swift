@@ -10,6 +10,8 @@ import SwiftData
 
 struct SettingsView: View {
     @Query private var schedules: [ChecklistSchedule]
+    @Query private var aiConfigs: [AIProviderConfig]
+    @State private var showAIConfig = false
     @Query(filter: #Predicate<ChecklistRun> { $0.isArchived == true })
     private var archivedRuns: [ChecklistRun]
 
@@ -51,6 +53,18 @@ struct SettingsView: View {
                             detail: archivedRuns.isEmpty ? "暂无记录" : "\(archivedRuns.count) 次检查"
                         )
                     }
+
+                    Button {
+                        showAIConfig = true
+                    } label: {
+                        row(
+                            symbol: "sparkles",
+                            tint: AppTheme.accent,
+                            title: "AI 接入",
+                            detail: (aiConfigs.first?.isReady ?? false) ? "已接入" : "未接入"
+                        )
+                    }
+                    .buttonStyle(.plain)
                 } footer: {
                     Text("在计划的时间范围内打开应用，会自动弹出对应的检查清单；范围之外照常进入首页。")
                         .font(.caption2)
@@ -70,6 +84,9 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .background(AppTheme.paper)
             .navigationTitle("设置")
+            .sheet(isPresented: $showAIConfig) {
+                AIConfigSheet()
+            }
         }
     }
 
